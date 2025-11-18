@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Style Sociology Page</title>
+<style>
+    /* ------------------------ Reset & Body ------------------------ */
+    body {
+        margin: 0;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        background: #fafafa;
+        color: #262626;
+    }
+
+    /* ------------------------ Topbar ------------------------ */
+    .topbar {
+        background: #fff;
+        border-bottom: 1px solid #dbdbdb;
+        padding: 10px 0;
+        display: flex;
+        justify-content: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .topbar img { height: 35px; }
+
+    /* ------------------------ Profile Section ------------------------ */
+    .profile {
+        background: #fff;
+        display: flex;
+        padding: 20px;
+        gap: 20px;
+        border-bottom: 1px solid #dbdbdb;
+    }
+
+    .profile img {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .profile-info h2 {
+        margin: 0 0 5px;
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .profile-info p {
+        margin: 2px 0;
+        color: #8e8e8e;
+        font-size: 14px;
+    }
+
+    /* ------------------------ Post Grid ------------------------ */
+    .post-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+    }
+
+    .post-grid img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .post-grid img:hover {
+        transform: scale(1.03);
+    }
+
+    /* ------------------------ Popup ------------------------ */
+    .popup {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.85);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        z-index: 100;
+    }
+
+    .popup-box {
+        background: #fff;
+        width: 90%;
+        max-width: 900px;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        max-height: 90vh;
+    }
+
+    .popup-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 15px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .popup-header img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .popup-header span {
+        font-size: 16px;
+    }
+
+    .close-btn {
+        margin-left: auto;
+        font-size: 28px;
+        cursor: pointer;
+        color: #262626;
+        transition: color 0.2s;
+    }
+
+    .close-btn:hover { color: #ed4956; }
+
+    .carousel {
+        width: 100%;
+        height: 400px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .carousel img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity 0.4s ease;
+    }
+
+    .icons {
+        padding: 10px 15px;
+        display: flex;
+        gap: 15px;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .icons span:hover { color: #ed4956; }
+
+    .popup-content {
+        padding: 0 15px 15px;
+        overflow-y: auto;
+        max-height: 300px;
+    }
+
+    .popup-content p {
+        margin: 8px 0;
+        font-size: 15px;
+        line-height: 1.4;
+    }
+
+    .bold { font-weight: 600; }
+
+    .view-comments {
+        color: #8e8e8e;
+        cursor: pointer;
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: inline-block;
+    }
+
+    .comment {
+        margin-bottom: 10px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+</style>
+</head>
+<body>
+
+<!-- ------------------------ Topbar ------------------------ -->
+<div class="topbar">
+    <img src="./ui_header.png" alt="Instagram Header">
+</div>
+
+<!-- ------------------------ Profile ------------------------ -->
+<div class="profile">
+    <img src="./profile.jpg" alt="Profile Pic">
+    <div class="profile-info">
+        <h2>Sociology Concept Map</h2>
+        <p>Group Members: Alessia, Sabrina, Desta, Stephanie, Toni</p>
+        <p>“Wherever there are humans making decisions, sociologists will be there to study them” - Dr. Isaac Darko, PhD.</p>
+    </div>
+</div>
+
+<!-- ------------------------ Posts Grid ------------------------ -->
+<div class="post-grid">
+    <img src="./religion.jpg" onclick="openPost(0)">
+    <img src="./socialization.jpg" onclick="openPost(1)">
+    <img src="./gender.jpg" onclick="openPost(2)">
+    <img src="./culture.jpg" onclick="openPost(3)">
+    <img src="./filler1.jpg">
+    <img src="./filler2.jpg">
+</div>
+
+<!-- ------------------------ Popup ------------------------ -->
+<div class="popup" id="popup">
+    <div class="popup-box">
+        <div class="popup-header">
+            <img src="./profile.jpg">
+            <span id="popup-username" class="bold"></span>
+            <span class="close-btn" onclick="closePost()">×</span>
+        </div>
+
+        <div class="carousel">
+            <img id="carousel-img" class="popup-img">
+        </div>
+
+        <div class="icons">
+            <span>❤️</span>
+            <span>💬</span>
+            <span>🔗</span>
+        </div>
+
+        <div class="popup-content">
+            <p id="popup-caption"></p>
+            <span class="view-comments" onclick="toggleComments()">View all comments</span>
+            <div id="popup-comments" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let carouselIndex = 0;
+let carouselInterval;
+
+const posts = [
+    /* ------------------------ RELIGION ------------------------ */
+    {
+        username: "Religion",
+        images: ["./religion.jpg", "./religion2.jpg", "./religion3.jpg", "./religion4.jpg", "./religion5.jpg"],
+        caption: `In Chapter 15 of Introduction to Sociology (Little et al. 2016), we’re reminded that religion, like all social institutions, is not static- it evolves with societys cultural, economic and political conditions. As Little writes, “religion serves multiple functions; social cohesion, social control and social change” (p. 635).`,
+        comments: [
+            `<strong>Emile Durkheim</strong> Religion is a fundamental source of social solidarity and the collective conscience, reinforcing the moral bonds that hold society together. Youd be lost without it. (paraphrasing Durkheim, 1964 as cited by Little, 2016. p. 662) 100k👍150k👎200k♥️700k😡250k😢`,
+            `<strong>Francesca Stavrakopoulou</strong> “The secular is not the opposite of the sacred- its its twin”. In my studies of ancient religions, particularly in God: An Anatomy (2021), ive argued that divine imagery contrsucts human hierarchies. Modern secularism simply shifts the divine from heaven to humanity; science, reason and even capitalism now occupy the sacred seat. You claimed that society itself becomes God(1964). I agree, but society has historically been patriarchal, white and colonial. The “secular” is therefore no more neutral than the temple. 500k👍3k👎600M♥️80M😡1M😢`,
+            `<strong>Stephanie Salo</strong> Francesca Stavrakopoulou - This reflects Little’s point that even in secular societies, “sacred symbols and rituals persist as forms of moral regulation” (Little et al., 2016, p. 642). 50k👍10k👎3M♥️1M😡35k😢`,
+            `<strong>Zillah Eisenstein</strong> Stephanie Salo - yes! And secularism has become capitalism theology. The market is our new religion; neoliberalism its God. The same moral imperatives apply: work, sacrifice, obedience. Feminist theory must expose secularism as a masculinist myth of progress that disguises exploitation. In Against Empire (2004), I described this as the “new global patriarchy” - a fusion of religious morality and capitalist discipline. 300k👍60k👎400M♥️8M😡1.1k😢`,
+            `<strong>Karl Marx</strong> Religion is the "opiate of the masses"- a tool of ideological control used by the ruling class and justify in equality and prevent revolution. The revolution will not be TikTok’d. Bet. 1B👍150k👎7B♥️80.3M😡1k😢`,
+            `<strong>Eve Tuck</strong> In Decolonization Is Not A Metaphor (Tuck & Yang, 2012), we argued that you cannot decolonize ideas without returning the land. That includes religious ideas. For Indigenous peoples, there is no divide between religion and ecology- both are expressions of relational accountabilty. William Little writes about the functionalists view that religion “reinforces social norms” (2016, p. 635), but our norms are not heirarchical- theyre ecological. Religion, in this sense, is ceremony, not docterine. It connects water, kin and cosmos. 300k👍60k👎400M♥️8M😡1.1k😢`,
+            `<strong>Stephanie Salo</strong> Eve Tuck That reframes Durkheim’s “collective effervescence”(1964) as something more than human - an energy of connection, not conformity.`,
+            `<strong>Eve Tuck</strong> Stephanie Salo Exactly. Settler sociology studied Indigenous cosmologies as cultural artifacts, not as living ontologies. Decolonial theory demands that we re-enter relationship with what colonialism fragmented- body, land and spirit.`,
+            `<strong>Max Weber</strong> Guys, religion can be an engine of social change (eg. the protestant ethic). Our society is shaped by these ideas. Cant we all just get along? 200k👍600k👎1B♥️2B😡500k😢`
+        ]
+    },
+
+    /* ------------------------ SOCIALIZATION ------------------------ */
+    {
+        username: "Socialization",
+        images: ["./socialization.jpg", "./social2.jpg", "./social3.jpg", "./social4.jpg", "./social5.jpg"],
+        caption: `I just wish we could all get along like in middle school (I dont even go here) - Mean Girls movie reference (https://youtu.be/sR528E5_8yI?si=pn-3nkY0-aQkJxVn) - ”oh to be young and wild and free😌” Socialization is how we learn the norms and beliefs of our society. From our earliest family and play experiences, we are made aware of societal values and expectations (Little et al,. 2016.).`,
+        comments: [
+            `<strong>Sigmund Freud</strong> Personality and sexual development are closely linked and the maturation process is divided into universal psychosexual stages: oral, anal, phallic, latency and genital. Each stage involves the childs discovery and passage through the bodily pleasures linked to breastfeeding, toilet training and sexual awareness (Freud, 1905). 1200k👍800M👎450M♥️3B😡900M😢`,
+            `<strong>Emile Durkheim</strong> Youre thinking like a typical psychoanalyst. People are made up of more than their minds- you need to focus more on how different aspects of society contribute to an individuals relationship with the world. I was the first to make this distinction in research, as you know- when i attributed differences in suicide rates among people to social causes like relgious differences rather than psychological causes like their mental well being (Durkheim, 1897). 1.1M👍3.7M👎100M♥️700M😡400k😢`,
+            `<strong>Judith Butler</strong> I understand what both of you are saying, but @Freud, you keep treating identity like it grows from inner stages, and Durkheim, you focus on the way society shapes people from the outside, but neither of you are paying attention to how much of who we are comes from the acts we repeat every day. Gender isn’t something we are; it’s something we do. People learn how to walk, talk, dress, and behave in ways that society labels “masculine” or “feminine,” and over time those actions feel natural even though they were taught. Socialization doesn’t just shape behaviour, it produces identity through repetition until its normalized or naturalized (Butler, 1990). 3M👍300k👎2B♥️700M😡129k😢`,
+            `<strong>Bell Hooks</strong> But both of you, and even you, @Judith, still overlook how power and inequality shape socialization. Not everyone learns the same lessons or gets treated the same way. Not everyone has the same freedom/privileges to perform certain identities without punishment. Black women, for example, grow up being taught by society that they matter less, that their voices are not valued, and that their bodies are sites of both racism and sexism. Socialization doesn’t just teach norms or performances; it teaches hierarchy. It teaches who gets to be protected, who gets to speak, and who gets pushed to the margins. You can’t talk about socialization without talking about power, racism, and sexism (Hooks, 1981). 300M👍1.4M👎1B♥️400k😡800k😢`,
+            `<strong>Aihwa Ong</strong> @Hooks, you make a validating point on how power and inequality shape how people learn who they can be, but I want to show how socialization also shifts when people move across borders or face new kinds of state control. In many parts of the world, people learn to manage different identities depending on where they are and what is expected of them. Migrants, for example, may behave one way in their home culture and another way in a new country because the rules for belonging change. Governments and global markets teach people what kinds of behaviour are rewarded and what identities are seen as acceptable. Socialization is not fixed. It becomes a constant negotiation as people adjust themselves to survive political pressure, economic demands, and cultural expectations (Ong, 1999). 700k👍250k👎900M♥️400M😡700k😢`
+    ]
+    },
+
+    /* ------------------------ GENDER ------------------------ */
+    {
+        username: "Gender, Sex & Sexuality",
+        images: ["./gender.jpg", "./gender2.jpg", "./gender3.jpg", "./gender4.jpg", "./gender5.jpg"],
+        caption: `
+
+We've all heard it before; “Isn’t ‘sex’ and ‘gender’ the same thing?” , “Why do pronouns even matter?”  
+so I wanna simplify it for you- I want you to think of a bed.
+Sex is what you bring to bed; your anatomy your chromosomes and your hormones. Your biology! Those things are just part of who you are but they don't define who you are. 
+Gender is who you go to bed as- it's who you are, man woman, non-binary, gender queer- it's not your body it's your mind! 
+Gender Expression is what you wear to bed; maybe some silk PJs or a dinosaur tee- that's your style not your identity. 
+Sexuality is who you go to bed with (or without); men, women, gender diverse people- it's yours to know and to share (if you want to) and, 
+Your pronouns let people know who is in the bed. 
+Wasn't that easy? 
+Now, don't forget to always keep your heart and your mind open -Chris Paul Rainbows they/them/theirs - TikTok Creator.`,
+        comments: [
+            `<strong>Dr. Reginald Bibby</strong> The data are clear. The family unit, historically centres on a married man and woman raising children, has served an irreplaceable function in socializing the young and providing emotional support (Little, 2016). My surveys consistently show that while canadians are embracing greater individual choice, they still report that family is their greatest source of happiness and meaning (Bibby, 2012). The erosion of this institution, alongside organized religion which reinforced its norms, correlates with what ive called a “values gap” -a sense of fragmentation and a search for new sources of belonging. 1.5M👍300M👎800M♥️5B😡200k😢`,
+            `<strong>Dr. OmiSoore H. Dryden</strong> @Dr. Reginald Bibby Belonging for whom? This functionalist ideal of the family has always been a racialized and colonial project. It is the very logic that was used to pathologize Black families as "dysfunctional" and to violently separate Indigenous children from their kin through the Sixties Scoop and residential schools (Dryden & Lenon, 2015). This isn't about stability; it's about a state-sanctioned, homonationalist narrative of the "good" gay couple or the "respectable" family that is palatable precisely because it mirrors these white, settler-colonial norms. My work on Black queer blood donors exposes how systems of "health" and "safety" are built on excluding Black queer bodies, defining us as a threat to the national body (Dryden, forthcoming). Functionalism, in practice, is a theory of exclusion. 1B👍30k👎4B♥️1.2B😡2M😢`
+        ]
+    },
+
+    /* ------------------------ CULTURE ------------------------ */
+    {
+        username: "Culture",
+        images: ["./culture.jpg", "./culture2.jpg", "./culture3.jpg", "./culture4.jpg", "./culture5.jpg"],
+        caption: `Colours of the World! (Spice Up Your Life!) Culture is a human society’s total way of life; it is learned and shared and includes the societies values, customs, material objects and symbols. Culture is innovative. The existence of different cultural practices reveals the way in which societies find solutions to real life problems and refers to different means by which humans use innovations to free themselves from biological and environmental constraints(Little, 2016).`,
+        comments: [
+            `<strong>Pierre Bourdieu</strong> Culture is never neutral. It functions as symbolic power through which social groups reproduce class hierarchies by privileging certain forms of habits and cultural capital while disguising them as "taste” or "merit”(Bourdieu, 1984). Distinction is not simply preference; It is class strategy. As I argued in “The Forms of Capital”, what society calls "achievement" is often inherited disposition, not personal effort(Bourdieu, 1986). 100M👍40M👎2B♥️2B😡90M😢`,
+            `<strong>Patrizia Gentile</strong> @Pierre Bourdieu’s framework is essential, but we must see how these battles are also gendered, sexualized and racialized. My research on the "Queen of the Maple Leaf" contest shows how the female body was used as a symbol of a pure, white heterosexual Canadian nation(Gentile, 2009). This is “cultural capital” inscribed on the body. Similarly, my work on "capital queers" examines how the state, through surveillance and policing in Cold War Ottawa, attempted to erase queer bodies from national space, defining a "proper" national culture through exclusion(Gentile, 2010). Culture is not just about what we value, but whose bodies are valued and allowed to belong. 275k👍135k👎900M♥️600M😡341k😢`,
+            `<strong>Dr. Eva Mackey</strong> We Must emphasize that in settler-colonial context like Canada, "culture" is a political technology. Tolerance, narratives disguise, ongoing occupation and dispossession(Mackey, 2002; 2016). Culture is used to make colonialism feel polite. 5B👍70k👎20M♥️300M😡475k😢`
+        ]
+    }
+];
+
+/* ------------------------ Popup Functions ------------------------ */
+function openPost(index){
+    const popup = document.getElementById('popup');
+    const img = document.getElementById('carousel-img');
+    const username = document.getElementById('popup-username');
+    const caption = document.getElementById('popup-caption');
+    const comments = document.getElementById('popup-comments');
+
+    username.innerHTML = posts[index].username;
+    caption.innerHTML = posts[index].caption;
+    comments.innerHTML = posts[index].comments.map(c => `<p class="comment">${c}</p>`).join('');
+    carouselIndex = 0;
+    img.src = posts[index].images[carouselIndex];
+
+    popup.style.display = 'flex';
+    clearInterval(carouselInterval);
+    carouselInterval = setInterval(() => {
+        carouselIndex = (carouselIndex + 1) % posts[index].images.length;
+        img.src = posts[index].images[carouselIndex];
+    }, 3000);
+}
+
+function closePost(){
+    const popup = document.getElementById('popup');
+    popup.style.display = 'none';
+    clearInterval(carouselInterval);
+}
+
+function toggleComments(){
+    const comments = document.getElementById('popup-comments');
+    comments.style.display = comments.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
